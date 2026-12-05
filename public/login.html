@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — John Nythan Pidlaoan - CRUD</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+    <main class="auth-split">
+        <aside class="auth-brand-panel">
+            <div class="brand-lockup">
+                <div class="brand-rule" aria-hidden="true"></div>
+                <p class="brand-wordmark">John Nythan Pidlaoan - CRUD</p>
+                <div class="brand-rule" aria-hidden="true"></div>
+            </div>
+        </aside>
+
+        <section class="auth-form-panel">
+            <div class="auth-header">
+                <h1>Sign In</h1>
+            </div>
+
+            <div id="message" class="alert" role="status"></div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" class="input" type="email" autocomplete="username" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="password-wrap">
+                        <input id="password" name="password" class="input" type="password" autocomplete="current-password" required>
+                        <button id="togglePassword" class="password-toggle" type="button" aria-label="Show password">Show</button>
+                    </div>
+                </div>
+
+                <button id="loginButton" class="btn btn-primary" type="submit">Log In</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="/js/login.js"></script>
+</body>
+</html>

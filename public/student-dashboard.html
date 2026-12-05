@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — John Nythan Pidlaoan - CRUD</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="mobile-topbar">
+        <span class="brand-wordmark" style="font-size: 15px;">John Nythan Pidlaoan - CRUD</span>
+        <button id="mobileMenuButton" class="mobile-menu-btn" type="button" aria-label="Open menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+            Menu
+        </button>
+    </div>
+
+    <div id="sidebarScrim" class="sidebar-scrim" hidden></div>
+
+    <div class="app-shell">
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-brand">
+                    <p class="brand-wordmark">John Nythan Pidlaoan - CRUD</p>
+                </div>
+
+                <nav class="sidebar-nav" aria-label="Student navigation">
+                    <a href="/student-dashboard.html" class="nav-link active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7"/>
+                            <rect x="14" y="3" width="7" height="7"/>
+                            <rect x="14" y="14" width="7" height="7"/>
+                            <rect x="3" y="14" width="7" height="7"/>
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="profile-card">
+                    <div class="profile-row">
+                        <div id="profileAvatar" class="profile-avatar">--</div>
+                        <div class="profile-meta">
+                            <span id="profileName" class="profile-name">Loading...</span>
+                            <span id="profileRole" class="role-pill student">Student</span>
+                        </div>
+                    </div>
+                    <button id="logoutButton" class="btn-logout" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="workspace">
+            <section class="welcome-card">
+                <div class="welcome-header">
+                    <img id="studentPhoto" class="welcome-avatar" alt="Student photo" hidden>
+                    <div id="studentMonogram" class="welcome-monogram">--</div>
+                    <div>
+                        <p class="welcome-kicker">Student Dashboard</p>
+                        <h1 id="welcomeHeading" class="welcome-title">Welcome</h1>
+                    </div>
+                </div>
+
+                <dl class="welcome-details">
+                    <div class="welcome-detail-item">
+                        <dt>Email</dt>
+                        <dd id="studentEmail">-</dd>
+                    </div>
+                    <div class="welcome-detail-item">
+                        <dt>Program</dt>
+                        <dd id="studentProgram">-</dd>
+                    </div>
+                    <div class="welcome-detail-item">
+                        <dt>Year Level</dt>
+                        <dd id="studentYear">-</dd>
+                    </div>
+                </dl>
+            </section>
+        </main>
+    </div>
+
+    <script src="/js/studentDashboard.js"></script>
+</body>
+</html>
