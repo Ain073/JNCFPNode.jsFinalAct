@@ -50,10 +50,12 @@ JNCFP_express/
 │   ├── images/                  # Uploaded photos (ignored by Git)
 │   ├── js/
 │   │   ├── login.js
+│   │   ├── studentDashboard.js
 │   │   ├── students.js
 │   │   └── teachers.js
 │   ├── index.html               # Students page
-│   ├── login.html               # Admin & Teacher Login page
+│   ├── login.html               # Admin, Teacher & Student Login page
+│   ├── student-dashboard.html   # Student Welcome Dashboard
 │   └── teachers.html            # Teachers page
 ├── routes/
 │   ├── authRoutes.js            # /api/auth
@@ -79,8 +81,8 @@ JNCFP_express/
 ### Steps
 1. Clone the repository and open the folder:
    ```bash
-   git clone <your-repo-url>
-   cd JNCFP_express
+   git clone https://github.com/Ain073/JNCFPNode.jsFinalAct.git
+   cd JNCFPNode.jsFinalAct
    ```
 2. Install dependencies:
    ```bash
@@ -111,9 +113,9 @@ All protected endpoints require a valid JWT cookie (set by `POST /api/auth/login
 | Method | Endpoint | Access | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | Public | Check if API is running |
-| `POST` | `/api/auth/login` | Public | Log in as Admin or Teacher (`{ email, password }`) |
+| `POST` | `/api/auth/login` | Public | Log in as Admin, Teacher, or Student (`{ email, password }`) |
 | `POST` | `/api/auth/logout` | Public | Clear session cookie |
-| `GET` | `/api/auth/me` | Admin, Teacher | Return currently authenticated user |
+| `GET` | `/api/auth/me` | Admin, Teacher, Student | Return currently authenticated user (plus student profile) |
 
 ### Students (`/api/students`)
 | Method | Endpoint | Access | Description |
@@ -191,9 +193,10 @@ npm test
 | TC-04 | Create Teacher + Photo | Admin creates teacher (`201`), password omitted, photo saved | Pass |
 | TC-05 | Teacher Login | Created teacher logs in (`200`) with `role: "teacher"` | Pass |
 | TC-06 | Role Enforcement | Teacher gets `200` on `GET /api/teachers` and `403` on `POST` | Pass |
-| TC-07 | Create Student + Photo | Teacher creates student (`201`, year 1–5) and uploads photo | Pass |
-| TC-08 | Search & Get Student by ID | Query params filter students; `GET /:id` returns exact record | Pass |
-| TC-09 | Error Handling | Invalid ID (`400`), missing fields (`400`), unknown route (`404`) | Pass |
-| TC-10 | Update & Delete Student | Student updated (`200`), deleted (`200`), photo cleaned up | Pass |
-| TC-11 | Update & Delete Teacher | Admin updates (`200`) and deletes (`200`) teacher + photo | Pass |
-| TC-12 | Logout & Frontend Pages | Logout returns `200`; `login/index/teachers.html` serve `200` | Pass |
+| TC-07 | Create Student + Photo | Teacher creates student (`201`, year 1–5) with hashed password & photo | Pass |
+| TC-08 | Student Login & Role Guard | Student logs in (`200`), gets profile via `/api/auth/me`, gets `403` on `/api/students` & `/api/teachers` | Pass |
+| TC-09 | Search & Get Student by ID | Query params filter students; `GET /:id` returns exact record | Pass |
+| TC-10 | Error Handling | Invalid ID (`400`), missing fields (`400`), unknown route (`404`) | Pass |
+| TC-11 | Update & Delete Student | Student updated (`200`), deleted (`200`), photo cleaned up | Pass |
+| TC-12 | Update & Delete Teacher | Admin updates (`200`) and deletes (`200`) teacher + photo | Pass |
+| TC-13 | Logout & Frontend Pages | Logout returns `200`; `login/index/teachers/student-dashboard.html` serve `200` | Pass |
