@@ -13,7 +13,7 @@ function createHttpError(statusCode, message) {
     return error;
 }
 
-function validateTeacherBody(body) {
+function validateTeacherBody(body, requirePassword) {
     const firstName = typeof body.firstName === "string" ? body.firstName.trim() : "";
     const middleName = typeof body.middleName === "string" ? body.middleName.trim() : "";
     const lastName = typeof body.lastName === "string" ? body.lastName.trim() : "";
@@ -25,8 +25,12 @@ function validateTeacherBody(body) {
         return { error: "First name, last name, email, and department are required." };
     }
 
-    if (password.length < 6) {
+    if (requirePassword && password.length < 6) {
         return { error: "Password is required and must be at least 6 characters." };
+    }
+
+    if (!requirePassword && password && password.length < 6) {
+        return { error: "New password must be at least 6 characters." };
     }
 
     const name = [firstName, middleName, lastName].filter(Boolean).join(" ");
@@ -122,7 +126,7 @@ async function getTeacherById(req, res, next) {
 
 async function createTeacher(req, res, next) {
     try {
-        const result = validateTeacherBody(req.body || {});
+        const result = validateTeacherBody(req.body || {}, true);
         if (result.error) {
             return next(createHttpError(400, result.error));
         }
@@ -154,7 +158,7 @@ async function updateTeacher(req, res, next) {
             return next(createHttpError(400, "Invalid teacher ID."));
         }
 
-        const result = validateTeacherBody(req.body || {});
+        const result = validateTeacherBody(req.body || {}, false);
         if (result.error) {
             return next(createHttpError(400, result.error));
         }
@@ -169,7 +173,9 @@ async function updateTeacher(req, res, next) {
             return next(createHttpError(404, "Teacher not found."));
         }
 
-        result.data.password = await bcrypt.hash(result.password, 10);
+        if (result.password) {
+            result.data.password = await bcrypt.hash(result.password, 10);
+        }
 
         const oldPhoto = existingTeacher.photo;
         if (req.file) {

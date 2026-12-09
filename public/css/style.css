@@ -955,12 +955,6 @@ tbody tr:hover {
     font-variant-numeric: tabular-nums;
 }
 
-.pagination-limit {
-    width: auto;
-    padding: 5px 10px;
-    font-size: 13px;
-}
-
 .pagination-controls {
     display: flex;
     align-items: center;

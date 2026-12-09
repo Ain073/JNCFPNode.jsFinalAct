@@ -242,7 +242,7 @@ async function runTests() {
         res = await fetch(`${baseUrl}/api/unknown-route`);
         assert.strictEqual(res.status, 404, "TC-09 failed: unknown API route should return 404");
 
-        // TC-10: Update & Delete Student
+        // TC-10: Update (without re-typing password) & Delete Student
         res = await fetch(`${baseUrl}/api/students/${createdStudent._id}`, {
             method: "PUT",
             headers: { Cookie: teacherCookie, "Content-Type": "application/json" },
@@ -252,8 +252,7 @@ async function runTests() {
                 lastName: "Dela Cruz",
                 email: studentEmail,
                 program: "BSCS",
-                yearLevel: 3,
-                password: "newstudent123"
+                yearLevel: 3
             })
         });
         assert.strictEqual(res.status, 200, "TC-10 failed: update student should succeed");
@@ -267,7 +266,7 @@ async function runTests() {
         });
         assert.strictEqual(res.status, 200, "TC-10 failed: delete student should succeed");
 
-        // TC-11: Admin updates & deletes Teacher
+        // TC-11: Admin updates (without re-typing password) & deletes Teacher
         res = await fetch(`${baseUrl}/api/teachers/${createdTeacher._id}`, {
             method: "PUT",
             headers: { Cookie: adminCookie, "Content-Type": "application/json" },
@@ -276,8 +275,7 @@ async function runTests() {
                 middleName: "Maria",
                 lastName: "Rostova",
                 email: teacherEmail,
-                department: "Engineering",
-                password: "newsecret123"
+                department: "Engineering"
             })
         });
         assert.strictEqual(res.status, 200, "TC-11 failed: admin should update teacher");

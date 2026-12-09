@@ -13,7 +13,7 @@ function createHttpError(statusCode, message) {
     return error;
 }
 
-function validateStudentBody(body) {
+function validateStudentBody(body, requirePassword) {
     const firstName = typeof body.firstName === "string" ? body.firstName.trim() : "";
     const middleName = typeof body.middleName === "string" ? body.middleName.trim() : "";
     const lastName = typeof body.lastName === "string" ? body.lastName.trim() : "";
@@ -27,8 +27,12 @@ function validateStudentBody(body) {
         return { error: "First name, last name, email, program, and yearLevel (1-5) are required." };
     }
 
-    if (password.length < 6) {
+    if (requirePassword && password.length < 6) {
         return { error: "Password is required and must be at least 6 characters." };
+    }
+
+    if (!requirePassword && password && password.length < 6) {
+        return { error: "New password must be at least 6 characters." };
     }
 
     const name = [firstName, middleName, lastName].filter(Boolean).join(" ");
@@ -125,7 +129,7 @@ async function getStudentById(req, res, next) {
 
 async function createStudent(req, res, next) {
     try {
-        const result = validateStudentBody(req.body || {});
+        const result = validateStudentBody(req.body || {}, true);
         if (result.error) {
             return next(createHttpError(400, result.error));
         }
@@ -157,7 +161,7 @@ async function updateStudent(req, res, next) {
             return next(createHttpError(400, "Invalid student ID."));
         }
 
-        const result = validateStudentBody(req.body || {});
+        const result = validateStudentBody(req.body || {}, false);
         if (result.error) {
             return next(createHttpError(400, result.error));
         }
@@ -172,7 +176,9 @@ async function updateStudent(req, res, next) {
             return next(createHttpError(404, "Student not found."));
         }
 
-        result.data.password = await bcrypt.hash(result.password, 10);
+        if (result.password) {
+            result.data.password = await bcrypt.hash(result.password, 10);
+        }
 
         const oldPhoto = existingStudent.photo;
         if (req.file) {

@@ -25,7 +25,6 @@ const searchInput = document.getElementById("searchInput");
 const clearFilterButton = document.getElementById("clearFilterButton");
 const paginationInfo = document.getElementById("paginationInfo");
 const paginationControls = document.getElementById("paginationControls");
-const limitSelect = document.getElementById("limitSelect");
 const sidebar = document.getElementById("sidebar");
 const sidebarScrim = document.getElementById("sidebarScrim");
 const mobileMenuButton = document.getElementById("mobileMenuButton");
@@ -35,7 +34,7 @@ let editingId = null;
 let previewObjectUrl = null;
 let messageTimer = null;
 let currentPage = 1;
-let currentLimit = Number(limitSelect.value) || 5;
+const PAGE_LIMIT = 5;
 
 function getFullName(record) {
     return [record.firstName, record.middleName, record.lastName].filter(Boolean).join(" ") || record.name || "";
@@ -271,7 +270,7 @@ async function loadTeachers() {
     try {
         const params = new URLSearchParams();
         params.set("page", String(currentPage));
-        params.set("limit", String(currentLimit));
+        params.set("limit", String(PAGE_LIMIT));
         if (searchInput.value.trim()) params.set("search", searchInput.value.trim());
 
         const response = await fetch(`/api/teachers?${params.toString()}`);
@@ -288,7 +287,7 @@ async function loadTeachers() {
         const pagination = payload.pagination || {
             total: teachers.length,
             page: 1,
-            limit: currentLimit,
+            limit: PAGE_LIMIT,
             totalPages: 1,
             hasPrev: false,
             hasNext: false
@@ -369,8 +368,8 @@ function startEdit(teacher) {
     document.getElementById("email").value = teacher.email;
     document.getElementById("department").value = teacher.department;
     passwordInput.value = "";
-    passwordInput.required = true;
-    passwordInput.placeholder = "";
+    passwordInput.required = false;
+    passwordInput.placeholder = "Leave blank to keep";
     photoInput.value = "";
     removePhotoCheckbox.checked = false;
     removePhotoLabel.hidden = !teacher.photo;
@@ -488,11 +487,6 @@ document.addEventListener("keydown", (event) => {
 });
 
 searchInput.addEventListener("input", () => {
-    currentPage = 1;
-    loadTeachers();
-});
-limitSelect.addEventListener("change", () => {
-    currentLimit = Number(limitSelect.value) || 5;
     currentPage = 1;
     loadTeachers();
 });
