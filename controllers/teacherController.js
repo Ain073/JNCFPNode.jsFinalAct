@@ -42,6 +42,14 @@ function sanitizeTeacher(teacherDoc) {
     return obj;
 }
 
+function parsePagination(query) {
+    const rawPage = Number.parseInt(query.page, 10);
+    const rawLimit = Number.parseInt(query.limit, 10);
+    const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 10;
+    return { page, limit };
+}
+
 async function getTeachers(req, res, next) {
     try {
         const filter = {};
@@ -64,9 +72,28 @@ async function getTeachers(req, res, next) {
             filter.department = new RegExp(`^${escapeRegex(department)}$`, "i");
         }
 
-        const teachers = await Teacher.find(filter).sort({ createdAt: -1 });
+        const { page, limit } = parsePagination(req.query);
+        const total = await Teacher.countDocuments(filter);
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const currentPage = Math.min(page, totalPages);
+        const skip = (currentPage - 1) * limit;
+
+        const teachers = await Teacher.find(filter)
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
         res.status(200).json({
             count: teachers.length,
+            total,
+            pagination: {
+                total,
+                page: currentPage,
+                limit,
+                totalPages,
+                hasPrev: currentPage > 1,
+                hasNext: currentPage < totalPages
+            },
             data: teachers
         });
     } catch (error) {

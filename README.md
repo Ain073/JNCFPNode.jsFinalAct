@@ -11,8 +11,8 @@ A modular backend and web application built with **Node.js**, **Express.js**, **
   - **Admin** (credentials from `.env`): Full CRUD on both **Students** and **Teachers** (including creating Teacher & Student login accounts).
   - **Teacher** (stored in MongoDB with `bcryptjs`-hashed passwords): Full CRUD on **Students**, view-only access to **Teachers**.
   - **Student** (stored in MongoDB with `bcryptjs`-hashed passwords): Logs in to a dedicated **Student Welcome Dashboard** (`/student-dashboard.html`).
-- **Student Management (`/api/students`)**: Create, Read, Search/Filter by year level (1–5), Update, Delete, and optional photo upload.
-- **Teacher Management (`/api/teachers`)**: Create, Read, Search, Update, Delete, password hashing, and optional photo upload.
+- **Student Management (`/api/students`)**: Create, Read, Search/Filter by year level (1–5), Pagination (`page` & `limit`), Update, Delete, and optional photo upload.
+- **Teacher Management (`/api/teachers`)**: Create, Read, Search, Pagination (`page` & `limit`), Update, Delete, password hashing, and optional photo upload.
 - **Photo Validation (`middleware/photoRules.js`)**: Allows JPG, PNG, and WEBP up to 2MB, with automatic cleanup of old/deleted images.
 - **Request Logging & Centralized Error Handling**: Logs every request with response time (`middleware/requestLogger.js`) and handles `CastError`, `ValidationError`, duplicate keys (`11000`), Multer upload errors, and `404`/`500` responses (`middleware/errorHandler.js`).
 - **MongoDB Atlas Ready**: Configured through `.env` for seamless local development and online deployment.
@@ -120,7 +120,7 @@ All protected endpoints require a valid JWT cookie (set by `POST /api/auth/login
 ### Students (`/api/students`)
 | Method | Endpoint | Access | Description |
 | --- | --- | --- | --- |
-| `GET` | `/api/students` | Admin, Teacher | List students (supports `?search=` and `?yearLevel=1-5`) |
+| `GET` | `/api/students` | Admin, Teacher | List students (supports `?search=`, `?yearLevel=1-5`, `?page=`, `?limit=`) |
 | `GET` | `/api/students/:id` | Admin, Teacher | Retrieve one student by ID |
 | `POST` | `/api/students` | Admin, Teacher | Create a student (`JSON` or `multipart/form-data` with `photo`) |
 | `PUT` | `/api/students/:id` | Admin, Teacher | Update a student |
@@ -129,14 +129,14 @@ All protected endpoints require a valid JWT cookie (set by `POST /api/auth/login
 ### Teachers (`/api/teachers`)
 | Method | Endpoint | Access | Description |
 | --- | --- | --- | --- |
-| `GET` | `/api/teachers` | Admin, Teacher | List teachers (supports `?search=` and `?department=`) |
+| `GET` | `/api/teachers` | Admin, Teacher | List teachers (supports `?search=`, `?department=`, `?page=`, `?limit=`) |
 | `GET` | `/api/teachers/:id` | Admin, Teacher | Retrieve one teacher by ID |
 | `POST` | `/api/teachers` | **Admin only** | Create a teacher account (hashes `password`, optional `photo`) |
 | `PUT` | `/api/teachers/:id` | **Admin only** | Update a teacher |
 | `DELETE` | `/api/teachers/:id` | **Admin only** | Delete a teacher and its uploaded photo |
 
 ### Standard Response Format
-- **Collection (`GET`):** `{ "count": 2, "data": [ ... ] }`
+- **Collection (`GET`):** `{ "count": 5, "total": 12, "pagination": { "total": 12, "page": 1, "limit": 5, "totalPages": 3, "hasPrev": false, "hasNext": true }, "data": [ ... ] }`
 - **Single item (`GET /:id`):** `{ "data": { ... } }`
 - **Create / Update / Delete:** `{ "message": "...", "data": { ... } }`
 - **Errors (`400`, `401`, `403`, `404`, `409`, `500`):** `{ "message": "..." }`
@@ -200,3 +200,4 @@ npm test
 | TC-11 | Update & Delete Student | Student updated (`200`), deleted (`200`), photo cleaned up | Pass |
 | TC-12 | Update & Delete Teacher | Admin updates (`200`) and deletes (`200`) teacher + photo | Pass |
 | TC-13 | Logout & Frontend Pages | Logout returns `200`; `login/index/teachers/student-dashboard.html` serve `200` | Pass |
+| TC-14 | Pagination (`page` & `limit`) | Multi-page queries return accurate `pagination` metadata (`total`, `page`, `hasPrev`, `hasNext`) | Pass |

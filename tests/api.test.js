@@ -167,13 +167,57 @@ async function runTests() {
         res = await fetch(`${baseUrl}/api/teachers`, { headers: { Cookie: studentCookie } });
         assert.strictEqual(res.status, 403, "Student must get 403 on /api/teachers");
 
-        // TC-08: Search & Read single Student
-        res = await fetch(`${baseUrl}/api/students?search=Dela%20Cruz&yearLevel=5`, {
+        // TC-08: Search, Pagination & Read single Student
+        res = await fetch(`${baseUrl}/api/students?search=Dela%20Cruz&yearLevel=5&page=1&limit=1`, {
             headers: { Cookie: teacherCookie }
         });
         assert.strictEqual(res.status, 200);
         body = await res.json();
-        assert(body.count >= 1 && body.data.some((s) => s._id === createdStudent._id));
+        assert(body.count === 1 && body.data.some((s) => s._id === createdStudent._id));
+        assert(body.pagination && body.pagination.page === 1 && body.pagination.limit === 1);
+        assert.strictEqual(body.pagination.hasPrev, false);
+
+        // Create a second student briefly to verify multi-page pagination
+        const secondStudentEmail = `test.student2.${suffix}@school.com`;
+        res = await fetch(`${baseUrl}/api/students`, {
+            method: "POST",
+            headers: { Cookie: teacherCookie, "Content-Type": "application/json" },
+            body: JSON.stringify({
+                firstName: "Maria",
+                lastName: "Dela Cruz",
+                email: secondStudentEmail,
+                program: "BSIT",
+                yearLevel: 5,
+                password: "student123"
+            })
+        });
+        assert.strictEqual(res.status, 201);
+        const secondStudent = (await res.json()).data;
+
+        res = await fetch(`${baseUrl}/api/students?search=Dela%20Cruz&yearLevel=5&page=1&limit=1`, {
+            headers: { Cookie: teacherCookie }
+        });
+        assert.strictEqual(res.status, 200);
+        body = await res.json();
+        assert.strictEqual(body.pagination.total >= 2, true);
+        assert.strictEqual(body.pagination.hasNext, true);
+        assert.strictEqual(body.data.length, 1);
+
+        res = await fetch(`${baseUrl}/api/students?search=Dela%20Cruz&yearLevel=5&page=2&limit=1`, {
+            headers: { Cookie: teacherCookie }
+        });
+        assert.strictEqual(res.status, 200);
+        body = await res.json();
+        assert.strictEqual(body.pagination.page, 2);
+        assert.strictEqual(body.pagination.hasPrev, true);
+        assert.strictEqual(body.data.length, 1);
+
+        // Clean up second test student
+        res = await fetch(`${baseUrl}/api/students/${secondStudent._id}`, {
+            method: "DELETE",
+            headers: { Cookie: teacherCookie }
+        });
+        assert.strictEqual(res.status, 200);
 
         res = await fetch(`${baseUrl}/api/students/${createdStudent._id}`, {
             headers: { Cookie: teacherCookie }
@@ -260,7 +304,7 @@ async function runTests() {
         assert(!fs.existsSync(studentPhotoPath), "Deleted student photo must be removed");
         assert(!fs.existsSync(teacherPhotoPath), "Deleted teacher photo must be removed");
 
-        console.log("ALL 13 TEST CASES PASSED!");
+        console.log("ALL 14 TEST CASES PASSED!");
     } finally {
         server.close();
         await mongoose.disconnect();

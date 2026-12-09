@@ -23,6 +23,9 @@ const removePhotoLabel = document.getElementById("removePhotoLabel");
 const removePhotoCheckbox = document.getElementById("removePhoto");
 const searchInput = document.getElementById("searchInput");
 const clearFilterButton = document.getElementById("clearFilterButton");
+const paginationInfo = document.getElementById("paginationInfo");
+const paginationControls = document.getElementById("paginationControls");
+const limitSelect = document.getElementById("limitSelect");
 const sidebar = document.getElementById("sidebar");
 const sidebarScrim = document.getElementById("sidebarScrim");
 const mobileMenuButton = document.getElementById("mobileMenuButton");
@@ -31,6 +34,8 @@ let currentUser = null;
 let editingId = null;
 let previewObjectUrl = null;
 let messageTimer = null;
+let currentPage = 1;
+let currentLimit = Number(limitSelect.value) || 5;
 
 function getFullName(record) {
     return [record.firstName, record.middleName, record.lastName].filter(Boolean).join(" ") || record.name || "";
@@ -183,13 +188,93 @@ function createPersonCell(teacher) {
     return cell;
 }
 
+function buildPageList(page, totalPages) {
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+
+    const pages = [1];
+    if (page > 3) pages.push("...");
+
+    const start = Math.max(2, page - 1);
+    const end = Math.min(totalPages - 1, page + 1);
+    for (let p = start; p <= end; p++) pages.push(p);
+
+    if (page < totalPages - 2) pages.push("...");
+    pages.push(totalPages);
+    return pages;
+}
+
+function renderPagination(pagination) {
+    const { total, page, limit, totalPages, hasPrev, hasNext } = pagination;
+    currentPage = page;
+
+    if (total === 0) {
+        paginationInfo.textContent = "Showing 0 of 0";
+    } else {
+        const start = (page - 1) * limit + 1;
+        const end = Math.min(page * limit, total);
+        paginationInfo.textContent = `Showing ${start}\u2013${end} of ${total}`;
+    }
+
+    paginationControls.replaceChildren();
+
+    const prevButton = document.createElement("button");
+    prevButton.type = "button";
+    prevButton.className = "page-btn";
+    prevButton.textContent = "Prev";
+    prevButton.disabled = !hasPrev;
+    prevButton.addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage -= 1;
+            loadTeachers();
+        }
+    });
+    paginationControls.appendChild(prevButton);
+
+    buildPageList(page, totalPages).forEach((item) => {
+        if (item === "...") {
+            const span = document.createElement("span");
+            span.className = "page-ellipsis";
+            span.textContent = "\u2026";
+            paginationControls.appendChild(span);
+            return;
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = item === page ? "page-btn active" : "page-btn";
+        btn.textContent = String(item);
+        btn.disabled = item === page;
+        btn.addEventListener("click", () => {
+            currentPage = item;
+            loadTeachers();
+        });
+        paginationControls.appendChild(btn);
+    });
+
+    const nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.className = "page-btn";
+    nextButton.textContent = "Next";
+    nextButton.disabled = !hasNext;
+    nextButton.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+            currentPage += 1;
+            loadTeachers();
+        }
+    });
+    paginationControls.appendChild(nextButton);
+}
+
 async function loadTeachers() {
     try {
         const params = new URLSearchParams();
+        params.set("page", String(currentPage));
+        params.set("limit", String(currentLimit));
         if (searchInput.value.trim()) params.set("search", searchInput.value.trim());
 
-        const query = params.toString() ? `?${params.toString()}` : "";
-        const response = await fetch(`/api/teachers${query}`);
+        const response = await fetch(`/api/teachers?${params.toString()}`);
 
         if (response.status === 401) {
             window.location.href = "/login.html";
@@ -200,7 +285,17 @@ async function loadTeachers() {
         if (!response.ok) throw new Error(payload.message || "Failed to load teachers.");
 
         const teachers = payload.data || [];
-        recordCount.textContent = `Total Teachers: ${payload.count ?? teachers.length}`;
+        const pagination = payload.pagination || {
+            total: teachers.length,
+            page: 1,
+            limit: currentLimit,
+            totalPages: 1,
+            hasPrev: false,
+            hasNext: false
+        };
+
+        recordCount.textContent = `Total Teachers: ${pagination.total}`;
+        renderPagination(pagination);
         teacherList.replaceChildren();
 
         const isAdmin = currentUser && currentUser.role === "admin";
@@ -392,9 +487,18 @@ document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !drawerBackdrop.hidden) closeDrawer();
 });
 
-searchInput.addEventListener("input", loadTeachers);
+searchInput.addEventListener("input", () => {
+    currentPage = 1;
+    loadTeachers();
+});
+limitSelect.addEventListener("change", () => {
+    currentLimit = Number(limitSelect.value) || 5;
+    currentPage = 1;
+    loadTeachers();
+});
 clearFilterButton.addEventListener("click", () => {
     searchInput.value = "";
+    currentPage = 1;
     loadTeachers();
 });
 
