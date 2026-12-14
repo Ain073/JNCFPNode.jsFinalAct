@@ -627,6 +627,64 @@ body.auth-page {
     border-color: var(--danger-border);
 }
 
+.btn-danger {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background: #991b1b;
+}
+
+.details-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.details-item {
+    padding: 12px 14px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+}
+
+.details-item.full {
+    grid-column: 1 / -1;
+}
+
+.details-item dt {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+}
+
+.details-item dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    word-break: break-all;
+}
+
+.details-avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.confirm-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+}
+
 .field {
     display: flex;
     flex-direction: column;

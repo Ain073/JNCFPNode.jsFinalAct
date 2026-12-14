@@ -25,12 +25,30 @@ const searchInput = document.getElementById("searchInput");
 const clearFilterButton = document.getElementById("clearFilterButton");
 const paginationInfo = document.getElementById("paginationInfo");
 const paginationControls = document.getElementById("paginationControls");
+const viewBackdrop = document.getElementById("viewBackdrop");
+const viewCloseButton = document.getElementById("viewCloseButton");
+const viewOkButton = document.getElementById("viewOkButton");
+const viewPhoto = document.getElementById("viewPhoto");
+const viewMonogram = document.getElementById("viewMonogram");
+const viewFullName = document.getElementById("viewFullName");
+const viewEmailHeader = document.getElementById("viewEmailHeader");
+const viewId = document.getElementById("viewId");
+const viewEmail = document.getElementById("viewEmail");
+const viewDepartment = document.getElementById("viewDepartment");
+const viewCreated = document.getElementById("viewCreated");
+const viewUpdated = document.getElementById("viewUpdated");
+const deleteBackdrop = document.getElementById("deleteBackdrop");
+const deleteCloseButton = document.getElementById("deleteCloseButton");
+const deleteCancelButton = document.getElementById("deleteCancelButton");
+const deleteConfirmButton = document.getElementById("deleteConfirmButton");
+const deletePrompt = document.getElementById("deletePrompt");
 const sidebar = document.getElementById("sidebar");
 const sidebarScrim = document.getElementById("sidebarScrim");
 const mobileMenuButton = document.getElementById("mobileMenuButton");
 
 let currentUser = null;
 let editingId = null;
+let pendingDeleteId = null;
 let previewObjectUrl = null;
 let messageTimer = null;
 let currentPage = 1;
@@ -143,7 +161,6 @@ async function ensureAuthenticated() {
 
     if (user.role === "admin") {
         addTeacherButton.hidden = false;
-        actionsHeader.hidden = false;
     } else {
         roleNote.hidden = false;
     }
@@ -301,7 +318,7 @@ async function loadTeachers() {
         if (teachers.length === 0) {
             const row = document.createElement("tr");
             const cell = document.createElement("td");
-            cell.colSpan = isAdmin ? 3 : 2;
+            cell.colSpan = 3;
             cell.className = "empty-state";
             cell.textContent = "No teacher records found.";
             row.appendChild(cell);
@@ -320,12 +337,19 @@ async function loadTeachers() {
             deptCell.appendChild(deptPill);
             row.appendChild(deptCell);
 
-            if (isAdmin) {
-                const actionsCell = document.createElement("td");
-                actionsCell.className = "actions-cell";
-                const actionsGroup = document.createElement("div");
-                actionsGroup.className = "actions";
+            const actionsCell = document.createElement("td");
+            actionsCell.className = "actions-cell";
+            const actionsGroup = document.createElement("div");
+            actionsGroup.className = "actions";
 
+            const viewButton = document.createElement("button");
+            viewButton.type = "button";
+            viewButton.className = "btn btn-secondary btn-sm";
+            viewButton.textContent = "View";
+            viewButton.addEventListener("click", () => viewTeacherById(teacher._id));
+            actionsGroup.appendChild(viewButton);
+
+            if (isAdmin) {
                 const editButton = document.createElement("button");
                 editButton.type = "button";
                 editButton.className = "btn btn-secondary btn-sm";
@@ -336,12 +360,13 @@ async function loadTeachers() {
                 deleteButton.type = "button";
                 deleteButton.className = "btn btn-danger-outline btn-sm";
                 deleteButton.textContent = "Delete";
-                deleteButton.addEventListener("click", () => deleteTeacher(teacher._id, getFullName(teacher)));
+                deleteButton.addEventListener("click", () => openDeleteConfirm(teacher._id, getFullName(teacher)));
 
                 actionsGroup.append(editButton, deleteButton);
-                actionsCell.appendChild(actionsGroup);
-                row.appendChild(actionsCell);
             }
+
+            actionsCell.appendChild(actionsGroup);
+            row.appendChild(actionsCell);
 
             teacherList.appendChild(row);
         });
@@ -456,11 +481,71 @@ teacherForm.addEventListener("submit", async (event) => {
     }
 });
 
-async function deleteTeacher(id, name) {
-    if (!confirm(`Delete teacher "${name}"?`)) return;
+function formatDateTime(value) {
+    if (!value) return "-";
+    return new Date(value).toLocaleString();
+}
+
+async function viewTeacherById(id) {
+    try {
+        const response = await fetch(`/api/teachers/${id}`);
+        if (response.status === 401) {
+            window.location.href = "/login.html";
+            return;
+        }
+
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.message || "Failed to load teacher details.");
+
+        const teacher = payload.data;
+        const fullName = getFullName(teacher);
+        viewFullName.textContent = fullName;
+        viewEmailHeader.textContent = teacher.email;
+        viewId.textContent = teacher._id;
+        viewEmail.textContent = teacher.email;
+        viewDepartment.textContent = teacher.department;
+        viewCreated.textContent = formatDateTime(teacher.createdAt);
+        viewUpdated.textContent = formatDateTime(teacher.updatedAt);
+
+        if (teacher.photo) {
+            viewPhoto.src = teacher.photo;
+            viewPhoto.alt = fullName;
+            viewPhoto.hidden = false;
+            viewMonogram.hidden = true;
+        } else {
+            viewPhoto.hidden = true;
+            viewMonogram.textContent = getInitials(fullName);
+            viewMonogram.hidden = false;
+        }
+
+        viewBackdrop.hidden = false;
+    } catch (error) {
+        setMessage(error.message, "error");
+    }
+}
+
+function closeViewModal() {
+    viewBackdrop.hidden = true;
+}
+
+function openDeleteConfirm(id, name) {
+    pendingDeleteId = id;
+    deletePrompt.textContent = `Delete ${name}?`;
+    deleteConfirmButton.disabled = false;
+    deleteBackdrop.hidden = false;
+}
+
+function closeDeleteConfirm() {
+    pendingDeleteId = null;
+    deleteBackdrop.hidden = true;
+}
+
+async function confirmDeleteTeacher() {
+    if (!pendingDeleteId) return;
+    deleteConfirmButton.disabled = true;
 
     try {
-        const response = await fetch(`/api/teachers/${id}`, { method: "DELETE" });
+        const response = await fetch(`/api/teachers/${pendingDeleteId}`, { method: "DELETE" });
         if (response.status === 401) {
             window.location.href = "/login.html";
             return;
@@ -469,9 +554,11 @@ async function deleteTeacher(id, name) {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.message || "Failed to delete teacher.");
 
+        closeDeleteConfirm();
         setMessage(payload.message || "Teacher deleted.", "success");
         await loadTeachers();
     } catch (error) {
+        closeDeleteConfirm();
         setMessage(error.message, "error");
     }
 }
@@ -482,8 +569,23 @@ cancelButton.addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", (event) => {
     if (event.target === drawerBackdrop) closeDrawer();
 });
+viewCloseButton.addEventListener("click", closeViewModal);
+viewOkButton.addEventListener("click", closeViewModal);
+viewBackdrop.addEventListener("click", (event) => {
+    if (event.target === viewBackdrop) closeViewModal();
+});
+deleteCloseButton.addEventListener("click", closeDeleteConfirm);
+deleteCancelButton.addEventListener("click", closeDeleteConfirm);
+deleteConfirmButton.addEventListener("click", confirmDeleteTeacher);
+deleteBackdrop.addEventListener("click", (event) => {
+    if (event.target === deleteBackdrop) closeDeleteConfirm();
+});
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !drawerBackdrop.hidden) closeDrawer();
+    if (event.key === "Escape") {
+        if (!drawerBackdrop.hidden) closeDrawer();
+        if (!viewBackdrop.hidden) closeViewModal();
+        if (!deleteBackdrop.hidden) closeDeleteConfirm();
+    }
 });
 
 searchInput.addEventListener("input", () => {

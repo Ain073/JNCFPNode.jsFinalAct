@@ -109,7 +109,7 @@
                             <tr>
                                 <th>Teacher</th>
                                 <th>Department</th>
-                                <th id="actionsHeader" class="col-actions" hidden>Actions</th>
+                                <th id="actionsHeader" class="col-actions">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="teacherList"></tbody>
@@ -196,6 +196,66 @@
                     <button id="submitButton" class="btn btn-primary" type="submit">Add Teacher</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div id="viewBackdrop" class="drawer-backdrop" hidden>
+        <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="viewTitle">
+            <div class="drawer-header">
+                <h2 id="viewTitle">Teacher Details</h2>
+                <button id="viewCloseButton" class="drawer-close" type="button" aria-label="Close details">&times;</button>
+            </div>
+            <div class="drawer-body">
+                <div class="details-avatar-row">
+                    <img id="viewPhoto" class="welcome-avatar" alt="Teacher photo" hidden>
+                    <div id="viewMonogram" class="welcome-monogram">--</div>
+                    <div>
+                        <p id="viewFullName" class="person-name" style="font-size: 16px; margin: 0 0 2px;">-</p>
+                        <p id="viewEmailHeader" class="person-email" style="margin: 0;">-</p>
+                    </div>
+                </div>
+                <dl class="details-grid">
+                    <div class="details-item full">
+                        <dt>Teacher ID</dt>
+                        <dd id="viewId">-</dd>
+                    </div>
+                    <div class="details-item">
+                        <dt>Email</dt>
+                        <dd id="viewEmail">-</dd>
+                    </div>
+                    <div class="details-item">
+                        <dt>Department</dt>
+                        <dd id="viewDepartment">-</dd>
+                    </div>
+                    <div class="details-item">
+                        <dt>Date Created</dt>
+                        <dd id="viewCreated">-</dd>
+                    </div>
+                    <div class="details-item">
+                        <dt>Last Updated</dt>
+                        <dd id="viewUpdated">-</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="drawer-footer">
+                <button id="viewOkButton" class="btn btn-primary" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteBackdrop" class="drawer-backdrop" hidden>
+        <div class="drawer" style="max-width: 420px;" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+            <div class="drawer-header">
+                <h2 id="deleteTitle">Delete Teacher</h2>
+                <button id="deleteCloseButton" class="drawer-close" type="button" aria-label="Close confirmation">&times;</button>
+            </div>
+            <div class="drawer-body">
+                <p id="deletePrompt" class="confirm-text">Delete this teacher record?</p>
+            </div>
+            <div class="drawer-footer">
+                <button id="deleteCancelButton" class="btn btn-secondary" type="button">Cancel</button>
+                <button id="deleteConfirmButton" class="btn btn-danger" type="button">Delete Teacher</button>
+            </div>
         </div>
     </div>
 

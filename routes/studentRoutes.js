@@ -13,10 +13,19 @@ const router = express.Router();
 
 router.use(requireAuth, requireRole("admin", "teacher"));
 
-router.get("/", getStudents);
-router.get("/:id", getStudentById);
+// CREATE
 router.post("/", uploadPhoto, createStudent);
+
+// READ ALL
+router.get("/", getStudents);
+
+// READ ONE
+router.get("/:id", getStudentById);
+
+// UPDATE
 router.put("/:id", uploadPhoto, updateStudent);
+
+// DELETE
 router.delete("/:id", deleteStudent);
 
 module.exports = router;
